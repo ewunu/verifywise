@@ -452,6 +452,21 @@ export const tenantIsolationRegistry: IsolationEntity[] = [
     testFile: "saudi-naii.isolation.test.ts",
   },
   {
+    // Bank of Ghana CISD 2026 AI controls (framework ids 31 and 32). Impl
+    // rows and risk links are only reachable through a project's framework on
+    // the generic registry framework routes, so a hand-written file covers all
+    // four tables.
+    name: "bog_cisd_ai_controls",
+    tables: [
+      "bog_cisd_ai_sys_controls",
+      "bog_cisd_ai_sys_controls__risks",
+      "bog_cisd_ai_inst_controls",
+      "bog_cisd_ai_inst_controls__risks",
+    ],
+    baseRoute: "/api/frameworks",
+    testFile: "bog-cisd-ai.isolation.test.ts",
+  },
+  {
     // Slack extension connections. Every connection belongs to an
     // organization; management routes and delivery filter by it, so a
     // hand-written file covers the routes and the delivery query.

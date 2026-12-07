@@ -8,6 +8,11 @@ describe("getPositionPrefix", () => {
     expect(getPositionPrefix("osfi_e23", "1.1")).toBe("");
   });
 
+  it("adds no prefix to the CISD controls, whose titles carry the handbook ids", () => {
+    expect(getPositionPrefix("bog_cisd_ai_system", "6.1")).toBe("");
+    expect(getPositionPrefix("bog_cisd_ai_institution", 1)).toBe("");
+  });
+
   it("keeps the position prefix for other frameworks", () => {
     expect(getPositionPrefix("soc2", 1)).toBe("1 ");
     expect(getPositionPrefix("soc2", "1.2")).toBe("1.2 ");

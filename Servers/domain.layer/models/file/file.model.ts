@@ -47,6 +47,8 @@ export type FileSource =
   | "EN 18286 requirements"
   | "EN 18286 AI systems requirements"
   | "FTC AI Guidelines requirements"
+  | "CISD AI use case controls"
+  | "CISD AI institution controls"
   | "GDPR articles"
   | "HIPAA standards"
   | "HIPAA implementation specifications"
@@ -262,6 +264,8 @@ export class FileModel extends Model<File> {
       "EN 18286 requirements",
       "EN 18286 AI systems requirements",
       "FTC AI Guidelines requirements",
+      "CISD AI use case controls",
+      "CISD AI institution controls",
       "GDPR articles",
       "HIPAA standards",
       "HIPAA implementation specifications",

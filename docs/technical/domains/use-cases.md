@@ -120,7 +120,7 @@ Supported frameworks:
 2. ISO 42001 (framework_id: 2)
 3. ISO 27001 (framework_id: 3)
 4. NIST AI RMF (framework_id: 4)
-5. The 25 bundled frameworks (framework_id: 5–28 and 30), see [Compliance frameworks](./compliance-frameworks.md#bundled-frameworks-ids-528-and-30)
+5. The 27 bundled frameworks (framework_id: 5–28 and 30–32), see [Compliance frameworks](./compliance-frameworks.md#bundled-frameworks-ids-528-and-3032)
 
 ## Status Workflow
 

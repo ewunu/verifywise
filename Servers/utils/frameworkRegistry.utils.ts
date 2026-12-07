@@ -403,3 +403,12 @@ export const deleteProjectFrameworkEN18286AISystemsQuery = makeDelete("en-18286-
 // not a registry framework.
 export const createSaudiNAIIFrameworkQuery = makeCreate("saudi-naii");
 export const deleteProjectFrameworkSaudiNAIIQuery = makeDelete("saudi-naii");
+
+// BoG CISD 2026 AI controls (use case) (id=31)
+export const createBoGCISDAISystemFrameworkQuery = makeCreate("bog-cisd-ai-system");
+export const deleteProjectFrameworkBoGCISDAISystemQuery = makeDelete("bog-cisd-ai-system");
+
+// BoG CISD 2026 AI controls (institution) (id=32)
+export const createBoGCISDAIInstitutionFrameworkQuery = makeCreate("bog-cisd-ai-institution");
+export const deleteProjectFrameworkBoGCISDAIInstitutionQuery =
+  makeDelete("bog-cisd-ai-institution");

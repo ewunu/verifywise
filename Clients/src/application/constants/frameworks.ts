@@ -99,7 +99,12 @@ export const FRAMEWORK_DETECTION = {
  * ("Principle 3.1 ...", "3.1.1 ..."), so the generic list must not prefix its
  * own position numbers. Keyed by `framework_type`.
  */
-export const FRAMEWORKS_WITH_OWN_NUMBERING = new Set(["osfi_e23"]);
+export const FRAMEWORKS_WITH_OWN_NUMBERING = new Set([
+  "osfi_e23",
+  // Interscope fork: titles carry the handbook ids (BOG-AI-001 ...).
+  "bog_cisd_ai_system",
+  "bog_cisd_ai_institution",
+]);
 
 /**
  * Position prefix the generic framework list puts before a group or item

@@ -65,6 +65,10 @@ import {
   deleteProjectFrameworkEN18286AISystemsQuery,
   createSaudiNAIIFrameworkQuery,
   deleteProjectFrameworkSaudiNAIIQuery,
+  createBoGCISDAISystemFrameworkQuery,
+  deleteProjectFrameworkBoGCISDAISystemQuery,
+  createBoGCISDAIInstitutionFrameworkQuery,
+  deleteProjectFrameworkBoGCISDAIInstitutionQuery,
 } from "../utils/frameworkRegistry.utils";
 
 export const frameworkAdditionMap: Record<
@@ -106,6 +110,8 @@ export const frameworkAdditionMap: Record<
   28: createEN18286AISystemsFrameworkQuery,
   29: createEUAIActOrganizationFrameworkQuery,
   30: createSaudiNAIIFrameworkQuery,
+  31: createBoGCISDAISystemFrameworkQuery,
+  32: createBoGCISDAIInstitutionFrameworkQuery,
 };
 
 export const frameworkDeletionMap: Record<
@@ -142,6 +148,8 @@ export const frameworkDeletionMap: Record<
   28: deleteProjectFrameworkEN18286AISystemsQuery,
   29: deleteProjectFrameworkEUAIActOrganizationQuery,
   30: deleteProjectFrameworkSaudiNAIIQuery,
+  31: deleteProjectFrameworkBoGCISDAISystemQuery,
+  32: deleteProjectFrameworkBoGCISDAIInstitutionQuery,
 };
 
 export const frameworkFilesDeletionSourceMap: Record<number, string[]> = {
@@ -180,4 +188,6 @@ export const frameworkFilesDeletionSourceMap: Record<number, string[]> = {
   // tables on the organizational project, so its evidence carries their sources.
   29: ["Assessment tracker group", "Compliance tracker group"],
   30: [],
+  31: [],
+  32: [],
 };

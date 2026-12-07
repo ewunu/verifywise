@@ -5,7 +5,7 @@
 VerifyWise ships 29 compliance frameworks, all available to every organization. None of them needs to be installed or enabled.
 
 - **4 core frameworks** (ids 1–4): EU AI Act, ISO 42001, ISO 27001 and NIST AI RMF. Each has hand-built tables, endpoints and pages. Most of this document describes these.
-- **25 bundled frameworks** (ids 5–28 and 30): SOC 2, GDPR, HIPAA and others. They are declared in the structure registry (`Servers/structures/`) and served by generic endpoints and a generic UI. See [Bundled frameworks (ids 5–28 and 30)](#bundled-frameworks-ids-528-and-30).
+- **27 bundled frameworks** (ids 5–28 and 30–32): SOC 2, GDPR, HIPAA and others. They are declared in the structure registry (`Servers/structures/`) and served by generic endpoints and a generic UI. See [Bundled frameworks (ids 5–28 and 30–32)](#bundled-frameworks-ids-528-and-3032).
 
 - **Imported frameworks**: an organization's own frameworks, imported from Excel through the `framework-import` extension. They are stored per organization outside the bundled catalog, and use cases assess them like the bundled ones. See [Imported frameworks](#imported-frameworks).
 
@@ -19,7 +19,7 @@ All frameworks share the same patterns for progress tracking, status management 
 | ISO 42001 | 2 | AI management system |
 | ISO 27001 | 3 | Information security management |
 | NIST AI RMF | 4 | AI risk management |
-| 25 bundled frameworks | 5–28, 30 | See [Bundled frameworks](#bundled-frameworks-ids-528-and-30) |
+| 27 bundled frameworks | 5–28, 30–32 | See [Bundled frameworks](#bundled-frameworks-ids-528-and-3032) |
 
 ## Framework Structures
 
@@ -526,7 +526,7 @@ DELETE /frameworks/fromProject?frameworkId=2&projectId=5
 
 Calls `frameworkDeletionMap[frameworkId]` and deletes all of that project's implementation data for the framework (status, assignments, risk links, evidence links). The UI asks for confirmation ("Confirm framework removal") first.
 
-## Bundled frameworks (ids 5–28 and 30)
+## Bundled frameworks (ids 5–28 and 30–32)
 
 These frameworks shipped as plugins until PR #4443 (August 2026). They are now core and are declared in TypeScript:
 
@@ -538,7 +538,7 @@ These frameworks shipped as plugins until PR #4443 (August 2026). They are now c
 
 Names and flags come from each structure's `seed.name` and `seed.is_organizational`.
 
-**Organization-level (15)**: added under **Frameworks → Manage frameworks → Add/remove frameworks**
+**Organization-level (16)**: added under **Frameworks → Manage frameworks → Add/remove frameworks**
 
 | ID | Key | Name | Levels |
 |----|-----|------|--------|
@@ -557,8 +557,9 @@ Names and flags come from each structure's `seed.name` and `seed.is_organization
 | 26 | `osfi-e23` | OSFI E-23 Model Risk Management | 2 |
 | 27 | `en-18286` | EN 18286 | 2 |
 | 30 | `saudi-naii` | Saudi National AI Index (NAII) | 2 |
+| 32 | `bog-cisd-ai-institution` | BoG CISD 2026 AI controls (institution) | 2 |
 
-**Use-case-level (10)**: added from a use case's **Frameworks/regulations** tab
+**Use-case-level (11)**: added from a use case's **Frameworks/regulations** tab
 
 | ID | Key | Name | Levels |
 |----|-----|------|--------|
@@ -572,12 +573,15 @@ Names and flags come from each structure's `seed.name` and `seed.is_organization
 | 23 | `colorado-ai-act` | Colorado Artificial Intelligence Act Framework | 2 |
 | 24 | `hipaa` | HIPAA Security Rule Framework | 3 |
 | 28 | `en-18286-ai-systems` | EN 18286 AI systems | 2 |
+| 31 | `bog-cisd-ai-system` | BoG CISD 2026 AI controls (use case) | 2 |
 
-Total: 4 core + 25 bundled = **29 frameworks**. Id 29 is EU AI Act (organization), which is not a registry framework (see [Organization-wide obligations](#organization-wide-obligations-eu-ai-act-organization)).
+Total: 4 core + 27 bundled = **31 frameworks**. Id 29 is EU AI Act (organization), which is not a registry framework (see [Organization-wide obligations](#organization-wide-obligations-eu-ai-act-organization)).
 
 EN 18286 is split into two frameworks: `en-18286` (id 27, organization level: clauses 4–7, 9.6, 9.7 and 10) and `en-18286-ai-systems` (id 28, use-case level: clause 8 and 9.1–9.5, tracked per AI system). The standard defines one QMS; the split follows the organization / AI system division Modulos uses. Both were added after the August 2026 migrations, by `20261110121006-add-en-18286-framework.js`, which skips each framework whose `frameworks` row the `20260805*` migrations already created.
 
 The Saudi National AI Index (`saudi-naii`, id 30, organization level) follows SDAIA-P123 version 1 (May 2025) one to one: level 1 is the sub-pillar, titled "<pillar>: <sub-pillar>" (7), and level 2 is the domain (23). Titles and descriptions follow SDAIA's document. Each domain's `questions` start with SDAIA's assessment question and its id from the index's appendix ("Questions, Supporting Evidence, and Acceptance Criteria", 26 questions: AI.AQ.ST.1 to AI.AQ.IM.3, four of them, AP.1.1 to AP.1.4, under Development and deployment), followed by what adoption levels 3, 4 and 5 require; `evidence_examples` are the appendix's acceptance evidence for levels 3 to 5 with SDAIA's evidence codes (for example ST.1.3.1; Applications evidence is numbered AP.1 to AP.6: AP.1 to AP.4 for AP.1.1 to AP.1.4, AP.5 for AP.2 and AP.6 for AP.3). The three Impact domains state the appendix's level 5 thresholds, which the index document's section 3.2.1 places one domain apart. SDAIA's six adoption levels (0 absence of capabilities to 5 pioneer) come from weighted domain scores whose weights are not published, so VerifyWise does not calculate an overall level. Each domain records a self-assessed level instead: the structure sets `adoption_levels: true`, `20261127120000-add-adoption-level-to-saudi-naii.js` adds `saudi_naii_domains.adoption_level` (SMALLINT, NULL = not assessed, CHECK 0-5), the generic tree and impl endpoints return it (a NULL literal for every other framework), `PATCH /api/frameworks/30/impl/l2/:id` takes `adoption_level` ("" clears; anything outside 0-5, or the field on a framework without levels, is a 400), the drawer shows an Adoption level select, the page shows a "Level N" badge, and the framework requirements report adds an Adoption level column (`services/reporting/adoptionLevel.ts`). Development and deployment has one level although SDAIA scores AP.1.1 to AP.1.4 separately. `structures/__tests__/saudiNaii.structure.test.ts` pins the 7 × 23 hierarchy and the 26 question ids. It was added by `20261126211629-add-saudi-naii-framework.js`, which skips when the `20260805*` migrations already created it.
+
+The Bank of Ghana Cyber and Information Security Directive (CISD, March 2026) AI controls come from the Interscope CISD 2026 control handbook (draft 1.0, 65 records BOG-AI-001 to 065) and are split like EN 18286: `bog-cisd-ai-system` (id 31, use-case level, 52 controls assessed per AI system) and `bog-cisd-ai-institution` (id 32, organization level, the 13 controls the handbook marks institution-level: 012, 018, 019, 020, 022, 027, 028, 058 to 063). Level 1 is the Interscope product book menu (14 for id 31, 4 for id 32); level 2 is the control, titled with its handbook id, so both are in `FRAMEWORKS_WITH_OWN_NUMBERING`. Each control's description holds the plain-English reading, the CISD clause, the obligation, the NIST AI RMF 1.0 subcategories from the product book crosswalk and the handbook's assessment status; its summary holds the directive text; its questions hold the handbook's control activity, applicability, accountable role, POA&M guidance and assessment limit; its evidence examples hold the evidence to request and the closure proof. The directive is the final authority where it and the handbook differ. `structures/__tests__/bogCisdAi.structure.test.ts` pins the 52 + 13 split and the menus. Both were added by `20261207182402-add-bog-cisd-ai-frameworks.js`, which skips each framework whose `frameworks` row already exists.
 
 ### Tables
 
@@ -616,7 +620,7 @@ The **Notes** tab uses `notesAttachedTo = "<FRAMEWORK_TYPE>_<ENTITY_TYPE>"` (e.g
 
 ### Reporting
 
-Generated reports cover bundled frameworks (ids 5–28 and 30) through the `frameworkRequirements` section: per framework, requirement progress by group with owners, due dates and evidence. See [Reporting](./reporting.md#framework-requirements-section). Imported (Excel) frameworks are not covered.
+Generated reports cover bundled frameworks (ids 5–28 and 30–32) through the `frameworkRequirements` section: per framework, requirement progress by group with owners, due dates and evidence. See [Reporting](./reporting.md#framework-requirements-section). Imported (Excel) frameworks are not covered.
 
 ### Known gaps
 
@@ -691,7 +695,7 @@ An imported framework cannot be deleted while a use case uses it: the delete ans
 | `routes/iso-42001.route.ts` | ISO 42001 routes |
 | `routes/nist-ai-rmf.route.ts` | NIST routes |
 | `routes/eu-ai-act.route.ts` | EU AI Act routes |
-| `structures/index.ts`, `structures/<Name>/*.structure.ts` | Bundled framework registry (ids 5–28 and 30) |
+| `structures/index.ts`, `structures/<Name>/*.structure.ts` | Bundled framework registry (ids 5–28 and 30–32) |
 | `utils/frameworkRegistry.utils.ts` | Add/remove bundled frameworks on a project |
 | `routes/frameworkImpl.route.ts`, `controllers/frameworkImpl.ctrl.ts`, `utils/frameworkImpl.utils.ts` | Generic implementation endpoints |
 | `types/framework.type.ts` | `frameworkAdditionMap` / `frameworkDeletionMap` by framework id |

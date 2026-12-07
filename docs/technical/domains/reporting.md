@@ -47,7 +47,7 @@ Reports are organized into three groups:
 - Assessment Tracker (EU AI Act)
 - Clauses & Annexes (ISO 42001, ISO 27001)
 - NIST Subcategories (NIST AI RMF)
-- Framework Requirements (the bundled frameworks, ids 5–28 and 30: SOC 2, GDPR, HIPAA, OSFI E-23 and the rest)
+- Framework Requirements (the bundled frameworks, ids 5–28 and 30–32: SOC 2, GDPR, HIPAA, OSFI E-23 and the rest)
 
 **Organization:**
 - AI Models
@@ -277,7 +277,7 @@ so every parser branch rejects it rather than passing it through.
 > **Since August 2026 (PR #4443):** the 21 former plugin frameworks are native
 > `frameworks` rows (ids 5–25), and `native:5`…`native:28` parse with their
 > `projects_frameworks` pairings. Since November 2026 the bundled frameworks
-> (ids 5–28 and 30, from `Servers/structures`) are covered by one generic section,
+> (ids 5–28 and 30–32, from `Servers/structures`) are covered by one generic section,
 > `frameworkRequirements` (see [Framework requirements section](#framework-requirements-section)).
 > Imported (Excel) frameworks are still **not covered**. The `plugin:` and
 > `custom:` namespaces remain in the parser and point at the legacy

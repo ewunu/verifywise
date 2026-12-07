@@ -16,6 +16,8 @@ const FRAMEWORK_BADGE_SLUGS: Record<string, string> = {
   "AI Ethics & Governance Framework": "ai_ethics",
   "ALTAI - Assessment List for Trustworthy AI": "altai",
   "Bahrain Personal Data Protection Law": "bahrain_pdpl",
+  "BoG CISD 2026 AI controls (use case)": "bog_cisd_ai",
+  "BoG CISD 2026 AI controls (institution)": "bog_cisd_ai",
   "CIS Controls v8": "cis_controls",
   "Colorado Artificial Intelligence Act Framework": "colorado_ai_act",
   "Data Governance Framework": "data_governance",

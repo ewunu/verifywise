@@ -114,5 +114,13 @@
   "saudi-naii": {
     "revision": 2,
     "fingerprint": "d290a4f27b7128416fe3d133582b0a49c795d5365adc26b947f5bb698e4552ee"
+  },
+  "bog-cisd-ai-system": {
+    "revision": 1,
+    "fingerprint": "3d187b870d7b2e6e51d8ed8a5df27781794bf268324200c4408a98eb973c9f7c"
+  },
+  "bog-cisd-ai-institution": {
+    "revision": 1,
+    "fingerprint": "a17fdadb1db3fb2c81bb4f5966ef07ff21706f5b178ee7894e1a2a651828e90a"
   }
 }
