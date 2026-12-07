@@ -15,6 +15,7 @@ import { mockFrameworks } from "../../../test/mocks/data/frameworks";
 import { frameworkErrors } from "../../../test/mocks/errorHandlers";
 
 import useFrameworks from "../useFrameworks";
+import { HIDDEN_FRAMEWORK_IDS } from "../../config/featureFlags";
 
 function wrapper({ children }: { children: React.ReactNode }) {
   const queryClient = new QueryClient({
@@ -24,13 +25,14 @@ function wrapper({ children }: { children: React.ReactNode }) {
 }
 
 describe("useFrameworks (network-backed)", () => {
-  it("returns every framework from the API", async () => {
+  it("returns every framework from the API that this deployment shows", async () => {
     const { result } = renderHook(() => useFrameworks({ listOfFrameworks: [] }), { wrapper });
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
-    expect(result.current.allFrameworks).toHaveLength(mockFrameworks.length);
-    expect(result.current.allFrameworks[0].name).toBe("EU AI Act");
+    const shown = mockFrameworks.filter((f) => !HIDDEN_FRAMEWORK_IDS.includes(Number(f.id)));
+    expect(result.current.allFrameworks).toHaveLength(shown.length);
+    expect(result.current.allFrameworks[0].name).toBe(shown[0].name);
     expect(result.current.error).toBeNull();
   });
 

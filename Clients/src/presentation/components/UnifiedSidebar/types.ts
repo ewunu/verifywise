@@ -2,7 +2,8 @@ import type { VWIconName } from "../VWIcon";
 import type { UiPermissionKey } from "../../../application/constants/permissions";
 
 /** Sidebar groups, top to bottom. The id also picks the group's part colour. */
-export type NavGroupId = "automate" | "record" | "track" | "enforce" | "workspace";
+export type NavGroupId =
+  "automate" | "govern" | "register" | "assess" | "operate" | "report" | "workspace";
 
 /**
  * Who sees an entry, as data. The sidebar component evaluates it; each form
@@ -18,7 +19,15 @@ export type NavGate =
   | { permission: UiPermissionKey; whenDenied?: "hide" | "disable"; deniedTooltip?: string }
   | { superAdmin: true }
   | { evalsArena: true }
-  | { flag: "SHOW_AI_GATEWAY_PROMPTS" };
+  | {
+      flag:
+        | "SHOW_AI_GATEWAY_PROMPTS"
+        | "SHOW_LLM_EVALS"
+        | "SHOW_AI_GATEWAY"
+        | "SHOW_AI_TRUST_INDEX"
+        | "SHOW_AI_TRUST_CENTER"
+        | "SHOW_AI_CODE_SCAN";
+    };
 
 /** Counts the sidebar shows next to an entry; each one is today's sidebar count. */
 export type NavCountKey =

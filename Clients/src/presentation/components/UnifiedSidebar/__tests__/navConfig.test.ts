@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { KEPT_ELSEWHERE, NAV_GROUPS, evalsDashboardRoute, resolveActive } from "../navConfig";
 import type { NavItem, NavSubItem } from "../types";
 import { navGroupColor } from "../../../themes/palette";
+import { SHOW_AI_CODE_SCAN } from "../../../../application/config/featureFlags";
 
 /**
  * Every navigation entry that exists today (phase 2 nav inventory §1–§3),
@@ -135,7 +136,8 @@ describe("NAV_GROUPS: nothing lost", () => {
       "evalsRecentExperiments",
       "evalsRecentProjects",
     ]);
-    expect(findItem("ai-detection").extras).toEqual(["recentScans"]);
+    // Interscope fork: the recent scans follow the Code scan flag.
+    expect(findItem("ai-detection").extras).toEqual(SHOW_AI_CODE_SCAN ? ["recentScans"] : []);
   });
 
   it("has a heading and icon colour for every group", () => {
@@ -160,22 +162,33 @@ describe("NAV_GROUPS: item map", () => {
     expect(
       NAV_GROUPS.map((g) => ({ id: g.id, heading: g.heading, items: g.items.map((i) => i.label) })),
     ).toEqual([
+      // Interscope fork: the product book groups (Govern, Register, Assess,
+      // Operate, Report). Items hidden by a flag stay listed here.
       {
         id: "automate",
         heading: undefined,
-        items: ["Home", "Dashboard", "Workflows", "Incidents", "Tasks"],
+        items: ["Home", "Dashboard", "Tasks", "Workflows"],
       },
+      { id: "govern", heading: "Govern", items: ["Policies", "Training and awareness"] },
       {
-        id: "record",
-        heading: "Record",
-        items: ["Inventory", "AI Trust Index", "AI Detection", "Evidence & reports", "Intake"],
+        id: "register",
+        heading: "Register",
+        items: [
+          "Inventory",
+          SHOW_AI_CODE_SCAN ? "AI Detection" : "Shadow AI",
+          "Vendors",
+          "Intake",
+          "Evidence",
+          "AI Trust Index",
+        ],
       },
-      { id: "track", heading: "Track", items: ["AI risks", "Vendors", "Frameworks"] },
+      { id: "assess", heading: "Assess", items: ["AI risks", "Frameworks"] },
       {
-        id: "enforce",
-        heading: "Enforce",
-        items: ["Policy", "LLM Evals", "AI Gateway", "Agent controls"],
+        id: "operate",
+        heading: "Operate",
+        items: ["Incidents", "LLM Evals", "AI Gateway", "Agent controls"],
       },
+      { id: "report", heading: "Report", items: ["Reports"] },
       { id: "workspace", heading: "Workspace", items: ["Settings"] },
     ]);
   });
@@ -194,6 +207,9 @@ describe("NAV_GROUPS: item map", () => {
     expect(findItem("ai-risks").path).toBe("/risk-management");
     expect(findItem("vendors").path).toBe("/vendors");
     expect(findItem("frameworks").path).toBe("/framework");
+    expect(findItem("policies").path).toBe("/policies");
+    expect(findItem("training").path).toBe("/training");
+    expect(findItem("evidence").path).toBe("/file-manager");
     expect(subs("workflows")).toEqual([
       "Automations /automations",
       "Approval workflows /approval-workflows",
@@ -221,12 +237,7 @@ describe("NAV_GROUPS: item map", () => {
       "Code: Scan results /ai-detection/history",
       "Code: Scan settings /ai-detection/settings",
     ]);
-    expect(subs("evidence-reports")).toEqual([
-      "Evidence /file-manager",
-      "Reporting /reporting",
-      "AI trust center /ai-trust-center",
-    ]);
-    expect(subs("policy")).toEqual(["Policy manager /policies", "Training registry /training"]);
+    expect(subs("reports")).toEqual(["Reporting /reporting", "AI trust center /ai-trust-center"]);
     expect(subs("llm-evals")).toEqual([
       "Overview /evals#overview",
       "Experiments /evals#experiments",
@@ -282,6 +293,19 @@ describe("NAV_GROUPS: item map", () => {
       deniedTooltip: "Admin access required.",
     });
     expect(findSub("settings", "super-admin").gate).toEqual({ superAdmin: true });
+  });
+
+  it("hides the modules the Interscope build does not use behind flags", () => {
+    expect(findItem("llm-evals").gate).toEqual({ flag: "SHOW_LLM_EVALS" });
+    expect(findItem("ai-gateway").gate).toEqual({ flag: "SHOW_AI_GATEWAY" });
+    expect(findItem("agent-controls").gate).toEqual({ flag: "SHOW_AI_GATEWAY" });
+    expect(findItem("ai-trust-index").gate).toEqual({ flag: "SHOW_AI_TRUST_INDEX" });
+    expect(findSub("reports", "ai-trust-center").gate).toEqual({ flag: "SHOW_AI_TRUST_CENTER" });
+    for (const id of ["scan", "repositories", "scan-results", "scan-settings"]) {
+      expect(findSub("ai-detection", id).gate).toEqual({ flag: "SHOW_AI_CODE_SCAN" });
+    }
+    // Shadow AI stays: it feeds inventory discovery.
+    expect(findSub("ai-detection", "insights").gate).toBeUndefined();
   });
 
   it("disables Experiments and Reports without an Evals project, as today", () => {
@@ -352,18 +376,19 @@ describe("resolveActive", () => {
     ["/ai-detection/scans/7", "", "ai-detection", "scan-results"],
     ["/ai-detection/scans/7/findings", "", "ai-detection", "scan-results"],
     ["/ai-detection/settings", "", "ai-detection", "scan-settings"],
-    ["/file-manager", "", "evidence-reports", "evidence"],
-    ["/reporting", "", "evidence-reports", "reporting"],
-    ["/ai-trust-center", "", "evidence-reports", "ai-trust-center"],
+    ["/file-manager", "", "evidence", undefined],
     ["/intake-forms", "", "intake", undefined],
     ["/intake-forms/4/edit", "", "intake", undefined],
-    // Track
+    // Report
+    ["/reporting", "", "reports", "reporting"],
+    ["/ai-trust-center", "", "reports", "ai-trust-center"],
+    // Assess
     ["/risk-management", "", "ai-risks", undefined],
     ["/vendors", "", "vendors", undefined],
     ["/framework", "", "frameworks", undefined],
-    // Enforce: Policy
-    ["/policies", "", "policy", "policy-manager"],
-    ["/training", "", "policy", "training-registry"],
+    // Govern
+    ["/policies", "", "policies", undefined],
+    ["/training", "", "training", undefined],
     // Enforce: LLM Evals (hash navigation)
     ["/evals", "", "llm-evals", "overview"],
     ["/evals", "#experiments", "llm-evals", "experiments"],

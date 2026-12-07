@@ -64,6 +64,13 @@ export const navGroupColor = {
   record: { heading: part.record.text, icon: part.record.solid },
   track: { heading: part.track.text, icon: part.track.solid },
   enforce: { heading: part.enforce.text, icon: part.enforce.solid },
+  // Interscope groups (Govern, Register, Assess, Operate, Report) reuse the
+  // existing part colours; Govern and Report stay grey like the top group.
+  govern: { heading: text.muted, icon: icon.default },
+  register: { heading: part.record.text, icon: part.record.solid },
+  assess: { heading: part.track.text, icon: part.track.solid },
+  operate: { heading: part.enforce.text, icon: part.enforce.solid },
+  report: { heading: text.muted, icon: icon.default },
   workspace: { heading: text.muted, icon: icon.default },
 } as const;
 

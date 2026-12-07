@@ -4,6 +4,12 @@ import { Shield, FlaskConical, ScanSearch, Eye, Router, Crown, Gauge } from "luc
 import VWIcon, { type VWIconName } from "../VWIcon";
 import { isClassicUi } from "../../themes/uiStyle";
 import { AppModule } from "../../../application/redux/ui/uiSlice";
+import {
+  SHOW_AI_GATEWAY,
+  SHOW_AI_TRUST_INDEX,
+  SHOW_AI_CODE_SCAN,
+  SHOW_LLM_EVALS,
+} from "../../../application/config/featureFlags";
 import "./index.css";
 
 interface AppSwitcherProps {
@@ -25,7 +31,7 @@ interface ModuleItem {
 const railIcon = (classicIcon: React.ReactElement, name: VWIconName): React.ReactElement =>
   isClassicUi() ? classicIcon : <VWIcon name={name} size={16} />;
 
-const modules: ModuleItem[] = [
+const allModules: ModuleItem[] = [
   {
     id: "main",
     icon: <Shield size={16} strokeWidth={1.5} />,
@@ -63,6 +69,16 @@ const modules: ModuleItem[] = [
     description: "Scan repositories to detect AI/ML libraries and frameworks",
   },
 ];
+
+/** Modules this deployment hides (see featureFlags). Shadow AI stays. */
+const MODULE_SHOWN: Partial<Record<AppModule, boolean>> = {
+  "evals": SHOW_LLM_EVALS,
+  "ai-gateway": SHOW_AI_GATEWAY,
+  "ai-trust-index": SHOW_AI_TRUST_INDEX,
+  "ai-detection": SHOW_AI_CODE_SCAN,
+};
+
+const modules: ModuleItem[] = allModules.filter((m) => MODULE_SHOWN[m.id] !== false);
 
 const superAdminModule: ModuleItem = {
   id: "super-admin",

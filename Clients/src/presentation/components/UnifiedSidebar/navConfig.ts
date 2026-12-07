@@ -1,13 +1,16 @@
 /**
  * Unified sidebar (phase 2): every entry, its route, gate and count, as data.
  *
- * The item map in docs/plans/2026-11-13-phase2-sidebar.md is binding: labels,
- * routes, groups and gates here copy it and today's navigation. Labels are
+ * Interscope fork: the groups follow the governance cycle of the Interscope
+ * product book (Govern, Register, Assess, Operate, Report) instead of the
+ * upstream item map in docs/plans/2026-11-13-phase2-sidebar.md; routes and
+ * the entries themselves are unchanged. Labels are
  * English source strings; the DOM translator renders them in de/fr/es.
  * navConfig.test.ts checks that every entry of today's navigation is here or
  * in KEPT_ELSEWHERE.
  */
 import { isPathUnder } from "../../../application/utils/appModule";
+import { SHOW_AI_CODE_SCAN } from "../../../application/config/featureFlags";
 import type { KeptElsewhere, NavActive, NavGroup, NavItem, NavSubItem } from "./types";
 
 /** The LLM Evals item: its sub-items follow the Evals project rule. */
@@ -20,6 +23,7 @@ export const NAV_GROUPS: NavGroup[] = [
       // /start-here redirects to /home?tab=get-started in this look.
       { id: "home", label: "Home", icon: "home", path: "/home", matchPrefixes: ["/start-here"] },
       { id: "dashboard", label: "Dashboard", icon: "dashboard", path: "/" },
+      { id: "tasks", label: "Tasks", icon: "tasks", path: "/tasks", countKey: "openTasks" },
       {
         id: "workflows",
         label: "Workflows",
@@ -34,18 +38,27 @@ export const NAV_GROUPS: NavGroup[] = [
           },
         ],
       },
+    ],
+  },
+  // Interscope: the five groups follow the governance cycle in the product
+  // book (Govern, Register, Assess, Operate, Report). Modules outside it stay
+  // in the config behind feature flags (application/config/featureFlags.ts).
+  {
+    id: "govern",
+    heading: "Govern",
+    items: [
+      { id: "policies", label: "Policies", icon: "policies", path: "/policies" },
       {
-        id: "incidents",
-        label: "Incidents",
-        icon: "incident-management",
-        path: "/ai-incident-managements",
+        id: "training",
+        label: "Training and awareness",
+        icon: "training",
+        path: "/training",
       },
-      { id: "tasks", label: "Tasks", icon: "tasks", path: "/tasks", countKey: "openTasks" },
     ],
   },
   {
-    id: "record",
-    heading: "Record",
+    id: "register",
+    heading: "Register",
     items: [
       {
         id: "inventory",
@@ -65,36 +78,11 @@ export const NAV_GROUPS: NavGroup[] = [
         ],
       },
       {
-        id: "ai-trust-index",
-        label: "AI Trust Index",
-        icon: "ai-trust-index",
-        children: [
-          {
-            id: "ati-browse",
-            label: "Browse",
-            path: "/ai-trust-index/browse",
-            // Model detail pages (/ai-trust-index/:slug) belong to Browse, as today.
-            matchPrefixes: ["/ai-trust-index"],
-          },
-          {
-            id: "ati-tracked",
-            label: "Tracked",
-            path: "/ai-trust-index/tracked",
-            countKey: "aiTrustIndexTracked",
-          },
-          {
-            id: "ati-settings",
-            label: "Trust Index settings",
-            path: "/ai-trust-index/settings",
-            gate: { permission: "aiTrustIndex.admin" },
-          },
-        ],
-      },
-      {
         id: "ai-detection",
-        label: "AI Detection",
+        label: SHOW_AI_CODE_SCAN ? "AI Detection" : "Shadow AI",
         icon: "ai-detection",
-        extras: ["recentScans"],
+        // Recent code scans belong to the Code section, so they follow its flag.
+        extras: SHOW_AI_CODE_SCAN ? ["recentScans"] : [],
         children: [
           {
             id: "insights",
@@ -135,6 +123,7 @@ export const NAV_GROUPS: NavGroup[] = [
             label: "Scan",
             path: "/ai-detection/scan",
             section: "Code",
+            gate: { flag: "SHOW_AI_CODE_SCAN" },
             matchPrefixes: ["/ai-detection"],
           },
           {
@@ -142,6 +131,7 @@ export const NAV_GROUPS: NavGroup[] = [
             label: "Repositories",
             path: "/ai-detection/repositories",
             section: "Code",
+            gate: { flag: "SHOW_AI_CODE_SCAN" },
             countKey: "aiDetectionRepositories",
           },
           {
@@ -149,6 +139,7 @@ export const NAV_GROUPS: NavGroup[] = [
             label: "Scan results",
             path: "/ai-detection/history",
             section: "Code",
+            gate: { flag: "SHOW_AI_CODE_SCAN" },
             countKey: "aiDetectionHistory",
             matchPrefixes: ["/ai-detection/scans"],
           },
@@ -157,19 +148,11 @@ export const NAV_GROUPS: NavGroup[] = [
             label: "Scan settings",
             path: "/ai-detection/settings",
             section: "Code",
+            gate: { flag: "SHOW_AI_CODE_SCAN" },
           },
         ],
       },
-      {
-        id: "evidence-reports",
-        label: "Evidence & reports",
-        icon: "evidence-management",
-        children: [
-          { id: "evidence", label: "Evidence", path: "/file-manager" },
-          { id: "reporting", label: "Reporting", path: "/reporting" },
-          { id: "ai-trust-center", label: "AI trust center", path: "/ai-trust-center" },
-        ],
-      },
+      { id: "vendors", label: "Vendors", icon: "vendor-management", path: "/vendors" },
       {
         id: "intake",
         label: "Intake",
@@ -178,34 +161,59 @@ export const NAV_GROUPS: NavGroup[] = [
         // Creating, editing and reviewing on the page all need intakeForm.edit.
         gate: { permission: "intakeForm.edit" },
       },
+      { id: "evidence", label: "Evidence", icon: "evidence-management", path: "/file-manager" },
+      {
+        id: "ai-trust-index",
+        label: "AI Trust Index",
+        icon: "ai-trust-index",
+        gate: { flag: "SHOW_AI_TRUST_INDEX" },
+        children: [
+          {
+            id: "ati-browse",
+            label: "Browse",
+            path: "/ai-trust-index/browse",
+            // Model detail pages (/ai-trust-index/:slug) belong to Browse, as today.
+            matchPrefixes: ["/ai-trust-index"],
+          },
+          {
+            id: "ati-tracked",
+            label: "Tracked",
+            path: "/ai-trust-index/tracked",
+            countKey: "aiTrustIndexTracked",
+          },
+          {
+            id: "ati-settings",
+            label: "Trust Index settings",
+            path: "/ai-trust-index/settings",
+            gate: { permission: "aiTrustIndex.admin" },
+          },
+        ],
+      },
     ],
   },
   {
-    id: "track",
-    heading: "Track",
+    id: "assess",
+    heading: "Assess",
     items: [
       { id: "ai-risks", label: "AI risks", icon: "risk-management", path: "/risk-management" },
-      { id: "vendors", label: "Vendors", icon: "vendor-management", path: "/vendors" },
       { id: "frameworks", label: "Frameworks", icon: "compliance-frameworks", path: "/framework" },
     ],
   },
   {
-    id: "enforce",
-    heading: "Enforce",
+    id: "operate",
+    heading: "Operate",
     items: [
       {
-        id: "policy",
-        label: "Policy",
-        icon: "policies",
-        children: [
-          { id: "policy-manager", label: "Policy manager", path: "/policies" },
-          { id: "training-registry", label: "Training registry", path: "/training" },
-        ],
+        id: "incidents",
+        label: "Incidents",
+        icon: "incident-management",
+        path: "/ai-incident-managements",
       },
       {
         id: EVALS_ITEM_ID,
         label: "LLM Evals",
         icon: "llm-evaluations",
+        gate: { flag: "SHOW_LLM_EVALS" },
         extras: ["evalsProjectSelector", "evalsRecentExperiments", "evalsRecentProjects"],
         children: [
           { id: "overview", label: "Overview", path: "/evals#overview" },
@@ -246,6 +254,7 @@ export const NAV_GROUPS: NavGroup[] = [
         id: "ai-gateway",
         label: "AI Gateway",
         icon: "ai-gateway",
+        gate: { flag: "SHOW_AI_GATEWAY" },
         children: [
           {
             id: "dashboard",
@@ -283,6 +292,7 @@ export const NAV_GROUPS: NavGroup[] = [
         id: "agent-controls",
         label: "Agent controls",
         icon: "agent-control",
+        gate: { flag: "SHOW_AI_GATEWAY" },
         // Owns /ai-gateway/mcp/*: the longer prefix wins over AI Gateway's.
         matchPrefixes: ["/ai-gateway/mcp"],
         children: [
@@ -293,6 +303,26 @@ export const NAV_GROUPS: NavGroup[] = [
           { id: "agent-keys", label: "Agent keys", path: "/ai-gateway/mcp/agent-keys" },
           { id: "mcp-servers", label: "MCP servers", path: "/ai-gateway/mcp/servers" },
           { id: "mcp-tools", label: "MCP tools", path: "/ai-gateway/mcp/tools" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "report",
+    heading: "Report",
+    items: [
+      {
+        id: "reports",
+        label: "Reports",
+        icon: "reports",
+        children: [
+          { id: "reporting", label: "Reporting", path: "/reporting" },
+          {
+            id: "ai-trust-center",
+            label: "AI trust center",
+            path: "/ai-trust-center",
+            gate: { flag: "SHOW_AI_TRUST_CENTER" },
+          },
         ],
       },
     ],

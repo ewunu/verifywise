@@ -26,8 +26,8 @@ describe("useFrameworks", () => {
   it("fetches all frameworks", async () => {
     mockGetAll.mockResolvedValue({
       data: [
-        { id: 1, name: "EU AI Act" },
-        { id: 2, name: "ISO 42001" },
+        { id: 3, name: "ISO 27001" },
+        { id: 4, name: "NIST AI RMF" },
       ],
     });
 
@@ -38,6 +38,42 @@ describe("useFrameworks", () => {
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(result.current.allFrameworks).toHaveLength(2);
     expect(result.current.error).toBeNull();
+  });
+
+  it("leaves out the hidden frameworks (EU AI Act, ISO 42001, EU AI Act organization)", async () => {
+    mockGetAll.mockResolvedValue({
+      data: [
+        { id: 1, name: "EU AI Act" },
+        { id: 2, name: "ISO 42001" },
+        { id: 4, name: "NIST AI RMF" },
+        { id: 29, name: "EU AI Act (organization)" },
+      ],
+    });
+
+    const { result } = renderHook(() => useFrameworks({ listOfFrameworks: [] }), {
+      wrapper: createWrapper(),
+    });
+
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.allFrameworks.map((f) => Number(f.id))).toEqual([4]);
+  });
+
+  it("keeps a hidden framework that is already attached", async () => {
+    mockGetAll.mockResolvedValue({
+      data: [
+        { id: 2, name: "ISO 42001" },
+        { id: 4, name: "NIST AI RMF" },
+      ],
+    });
+
+    const { result } = renderHook(
+      () => useFrameworks({ listOfFrameworks: [{ framework_id: 2, project_framework_id: 7 }] }),
+      { wrapper: createWrapper() },
+    );
+
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.allFrameworks.map((f) => Number(f.id))).toEqual([2, 4]);
+    expect(result.current.filteredFrameworks.map((f) => Number(f.id))).toEqual([2]);
   });
 
   it("filters frameworks based on listOfFrameworks", async () => {

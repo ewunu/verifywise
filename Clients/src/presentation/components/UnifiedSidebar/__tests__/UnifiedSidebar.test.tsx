@@ -3,6 +3,18 @@ import type { UiPermissionKey } from "../../../../application/constants/permissi
 
 // ---- Mocked sources (gates, counts, footer helpers) ----
 
+// The Interscope fork hides several modules with flags. These tests cover
+// the sidebar's behaviour for every module, so they turn every flag on;
+// navConfig.test.ts checks which flags hide what.
+vi.mock("../../../../application/config/featureFlags", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../../../application/config/featureFlags")>()),
+  SHOW_LLM_EVALS: true,
+  SHOW_AI_GATEWAY: true,
+  SHOW_AI_TRUST_INDEX: true,
+  SHOW_AI_TRUST_CENTER: true,
+  SHOW_AI_CODE_SCAN: true,
+}));
+
 const authState = { isSuperAdmin: false, userRoleName: "Editor" };
 vi.mock("../../../../application/hooks/useAuth", () => ({
   useAuth: () => ({
@@ -109,12 +121,14 @@ beforeEach(() => {
 });
 
 describe("UnifiedSidebar: groups", () => {
-  it("shows Record, Track, Enforce and Workspace headings in their part colours", () => {
+  it("shows the Govern, Register, Assess, Operate, Report and Workspace headings in their colours", () => {
     renderAt("/");
     for (const [label, id] of [
-      ["Record", "record"],
-      ["Track", "track"],
-      ["Enforce", "enforce"],
+      ["Govern", "govern"],
+      ["Register", "register"],
+      ["Assess", "assess"],
+      ["Operate", "operate"],
+      ["Report", "report"],
       ["Workspace", "workspace"],
     ] as const) {
       const heading = screen.getByTestId(`nav-group-heading-${id}`);
@@ -132,7 +146,7 @@ describe("UnifiedSidebar: groups", () => {
   it("colours item icons in their group's part colour, and the selected icon in brand", () => {
     renderAt("/");
     const riskIcon = item("ai-risks").querySelector("svg")!;
-    expect(riskIcon).toHaveStyle({ color: navGroupColor.track.icon });
+    expect(riskIcon).toHaveStyle({ color: navGroupColor.assess.icon });
     const dashboardIcon = item("dashboard").querySelector("svg")!;
     expect(dashboardIcon).toHaveStyle({ color: brand.primary });
   });
@@ -196,17 +210,17 @@ describe("UnifiedSidebar: expandable items", () => {
 
   it("does not navigate when an expandable item is toggled", () => {
     renderAt("/tasks");
-    fireEvent.click(item("policy"));
+    fireEvent.click(item("reports"));
     expect(location()).toBe("/tasks");
   });
 
   it("opens the item of the new route after navigating", () => {
     renderAt("/automations");
-    fireEvent.click(item("policy"));
-    fireEvent.click(sub("policy", "training-registry"));
-    expect(location()).toBe("/training");
-    expect(item("policy")).toHaveAttribute("aria-expanded", "true");
-    expect(isSelected(sub("policy", "training-registry"))).toBe(true);
+    fireEvent.click(item("reports"));
+    fireEvent.click(sub("reports", "ai-trust-center"));
+    expect(location()).toBe("/ai-trust-center");
+    expect(item("reports")).toHaveAttribute("aria-expanded", "true");
+    expect(isSelected(sub("reports", "ai-trust-center"))).toBe(true);
   });
 
   it("navigates plain items by path", () => {
@@ -415,7 +429,7 @@ describe("UnifiedSidebar: collapsed", () => {
   it("hides headings and sub-items", () => {
     renderAt("/automations");
     fireEvent.click(screen.getByRole("button", { name: "Collapse sidebar" }));
-    expect(screen.queryByTestId("nav-group-heading-record")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("nav-group-heading-register")).not.toBeInTheDocument();
     expect(querySub("workflows", "automations")).not.toBeInTheDocument();
     expect(isSelected(item("workflows"))).toBe(true);
   });
